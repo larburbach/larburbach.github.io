@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nebraska U.S. Senate Election Results &amp; GOP Margin Gaps</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="masthead">
+      <div class="eyebrow">Nebraska Election Analysis · All 93 Counties</div>
+      <h1>How Pete Ricketts Performed Against Prior GOP Baselines</h1>
+      <p class="lede">
+        County-by-county results from Nebraska’s U.S. Senate race, measuring the gap between
+        Pete Ricketts’ vote share and two Republican benchmarks: prior GOP Senate candidates and
+        Donald Trump’s presidential baseline.
+      </p>
+    </header>
+
+    <section class="kpi-strip" aria-label="Statewide summary">
+      <article class="kpi-card">
+        <div class="kpi-label">Statewide Ricketts Share</div>
+        <div class="kpi-value" id="kpi-ricketts-pct">—</div>
+        <div class="kpi-sub" id="kpi-ricketts-votes">—</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Dan Osborn Share</div>
+        <div class="kpi-value" id="kpi-osborn-pct">—</div>
+        <div class="kpi-sub" id="kpi-osborn-votes">—</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Median County Gap vs. Senate GOP</div>
+        <div class="kpi-value" id="kpi-senate-gap">—</div>
+        <div class="kpi-sub" id="kpi-senate-count">—</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Median County Gap vs. Trump Baseline</div>
+        <div class="kpi-value" id="kpi-pres-gap">—</div>
+        <div class="kpi-sub" id="kpi-pres-range">—</div>
+      </article>
+    </section>
+
+    <section class="search-panel" aria-label="County search">
+      <div class="search-header">
+        <div>
+          <h2>Find Your County</h2>
+          <p class="search-hint">
+            Search any of Nebraska’s 93 counties to inspect candidate totals and GOP margin gaps, or click a row in the table below.
+          </p>
+        </div>
+        <div class="quick-picks" aria-label="Quick county examples">
+          <span class="quick-label">Quick pick:</span>
+          <button type="button" class="chip-btn" data-county="Douglas">Douglas</button>
+          <button type="button" class="chip-btn" data-county="Lancaster">Lancaster</button>
+          <button type="button" class="chip-btn" data-county="Sarpy">Sarpy</button>
+          <button type="button" class="chip-btn" data-county="Blaine">Blaine</button>
+          <button type="button" class="chip-btn" data-county="Thurston">Thurston</button>
+        </div>
+      </div>
+
+      <div class="search-controls">
+        <div class="combobox-wrap">
+          <label for="county-search" class="sr-only">Search Nebraska county</label>
+          <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path
+              d="M17.5 17.5L13.875 13.875M15.8333 9.16667C15.8333 12.8486 12.8486 15.8333 9.16667 15.8333C5.48477 15.8333 2.5 12.8486 2.5 9.16667C2.5 5.48477 5.48477 2.5 9.16667 2.5C12.8486 2.5 15.8333 5.48477 15.8333 9.16667Z"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <input
+            id="county-search"
+            type="text"
+            placeholder="Type a county name (e.g., Douglas, Hall, Cherry)..."
+            autocomplete="off"
+            aria-expanded="false"
+            aria-controls="county-suggestions"
+          />
+          <button type="button" id="clear-search" class="clear-btn" hidden aria-label="Clear search">
+            Clear
+          </button>
+          <ul id="county-suggestions" class="suggestions-list" role="listbox" hidden></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="spotlight-card" id="spotlight-card" aria-live="polite">
+      <div class="spotlight-top">
+        <div>
+          <div class="spotlight-kicker" id="spotlight-kicker">County Spotlight</div>
+          <h2 class="spotlight-title" id="spotlight-title">Douglas County</h2>
+        </div>
+        <div class="spotlight-meta">
+          <div class="meta-pill">
+            <span class="meta-label">Total Votes</span>
+            <strong id="spotlight-total-votes">—</strong>
+          </div>
+          <div class="meta-pill">
+            <span class="meta-label">Ricketts Rank</span>
+            <strong id="spotlight-rank">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="spotlight-grid">
+        <div class="spotlight-panel">
+          <h3>GOP Benchmark Comparison</h3>
+          <p class="panel-note">
+            Pete Ricketts’ vote share compared against prior GOP Senate candidates and the Trump presidential baseline.
+          </p>
+
+          <div class="gap-cards">
+            <div class="gap-stat">
+              <span class="gap-stat-label">Gap vs. Prior Senate GOP</span>
+              <span class="gap-stat-value" id="spot-gap-senate">—</span>
+              <span class="gap-stat-detail" id="spot-avg-senate">Prior Senate avg: —</span>
+            </div>
+            <div class="gap-stat">
+              <span class="gap-stat-label">Gap vs. Trump Baseline</span>
+              <span class="gap-stat-value" id="spot-gap-pres">—</span>
+              <span class="gap-stat-detail" id="spot-avg-pres">Presidential avg: —</span>
+            </div>
+          </div>
+
+          <div class="benchmark-bars" id="benchmark-bars">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="spotlight-panel">
+          <h3>Candidate Vote Breakdown</h3>
+          <p class="panel-note">
+            Official county totals across all five candidates on the ballot.
+          </p>
+          <div class="candidate-list" id="candidate-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="table-section" aria-label="All counties data table">
+      <div class="table-toolbar">
+        <div>
+          <h2>All Counties</h2>
+          <p class="table-status" id="table-status">Showing 93 of 93 counties</p>
+        </div>
+        <div class="toolbar-actions">
+          <div class="filter-pills" role="group" aria-label="Filter counties">
+            <button type="button" class="filter-pill is-active" data-filter="all">All (93)</button>
+            <button type="button" class="filter-pill" data-filter="big-drop">Senate Gap ≤ -10 pts</button>
+            <button type="button" class="filter-pill" data-filter="osborn-lead">Osborn Plurality</button>
+            <button type="button" class="filter-pill" data-filter="outperformed">Outperformed Senate Avg</button>
+          </div>
+          <button type="button" id="download-csv" class="export-btn">Download CSV</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table id="results-table">
+          <thead>
+            <tr>
+              <th scope="col">
+                <button type="button" class="sort-btn" data-sort="jurisdiction">
+                  County <span class="sort-ind"></span>
+                </button>
+              </th>
+              <th scope="col" class="num">
+                <button type="button" class="sort-btn" data-sort="total_votes">
+                  Total Votes <span class="sort-ind"></span>
+                </button>
+              </th>
+              <th scope="col" class="num">
+                <button type="button" class="sort-btn" data-sort="percent_ricketts">
+                  Ricketts % <span class="sort-ind"></span>
+                </button>
+              </th>
+              <th scope="col" class="num">
+                <button type="button" class="sort-btn" data-sort="pete_ricketts">
+                  Ricketts Votes <span class="sort-ind"></span>
+                </button>
+              </th>
+              <th scope="col" class="num">
+                <button type="button" class="sort-btn" data-sort="osborn_pct">
+                  Osborn % <span class="sort-ind"></span>
+                </button>
+              </th>
+              <th scope="col" class="num">
+                <button type="button" class="sort-btn" data-sort="dan_osborn">
+                  Osborn Votes <span class="sort-ind"></span>
+                </button>
+              </th>
+              <th scope="col" class="num">
+                <button type="button" class="sort-btn" data-sort="avg_pct_gop_senate">
+                  Prior Senate GOP % <span class="sort-ind"></span>
+                </button>
+              </th>
+              <th scope="col" class="num">
+                <button type="button" class="sort-btn is-sorted-asc" data-sort="gop_shift_senate">
+                  Gap vs. Senate <span class="sort-ind">▲</span>
+                </button>
+              </th>
+              <th scope="col" class="num">
+                <button type="button" class="sort-btn" data-sort="avg_pct_gop_presidential">
+                  Trump Baseline % <span class="sort-ind"></span>
+                </button>
+              </th>
+              <th scope="col" class="num">
+                <button type="button" class="sort-btn" data-sort="gap_presidential">
+                  Gap vs. Trump <span class="sort-ind"></span>
+                </button>
+              </th>
+              <th scope="col" class="num">
+                <button type="button" class="sort-btn" data-sort="other_votes">
+                  Other Votes <span class="sort-ind"></span>
+                </button>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+      <div id="empty-state" class="empty-state" hidden>
+        No counties match your current search or filter.
+        <button type="button" id="reset-filters-btn" class="link-btn">Reset filters</button>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <p>
+        Source: Nebraska county election results CSV. “Gap vs. Senate” equals
+        <code>percent_ricketts − avg_pct_gop_senate</code> (percentage points); “Gap vs. Trump” equals
+        <code>percent_ricketts − avg_pct_gop_presidential</code>. Other votes combine Mike Marvin, Chuck Conboy, and Robin Richards.
+      </p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
